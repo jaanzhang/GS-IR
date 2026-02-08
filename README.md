@@ -49,7 +49,7 @@ Take the `lego` case as an example.
 ```sh
 python train.py \
 -m outputs/lego/ \
--s datasets/TensoIR/lego/ \
+-s datasets/lego/ \
 --iterations 30000 \
 --eval
 ```
@@ -68,7 +68,7 @@ python baking.py \
 ```sh
 python train.py \
 -m outputs/lego/ \
--s datasets/TensoIR/lego/ \
+-s datasets/lego/ \
 --start_checkpoint outputs/lego/chkpnt30000.pth \
 --iterations 35000 \
 --eval \
@@ -82,7 +82,7 @@ python train.py \
 ```sh
 python render.py \
 -m outputs/lego \
--s datasets/TensoIR/lego/ \
+-s datasets/lego/ \
 --checkpoint outputs/lego/chkpnt35000.pth \
 --eval \
 --skip_train \
@@ -94,7 +94,7 @@ python render.py \
 **Evaluation (Normal)**
 ```sh
 python normal_eval.py \
---gt_dir datasets/TensoIR/lego/ \
+--gt_dir datasets/lego/ \
 --output_dir outputs/lego/test/ours_None
 ```
 
@@ -102,7 +102,7 @@ python normal_eval.py \
 ```sh
 python render.py \
 -m outputs/lego \
--s datasets/TensoIR/lego/ \
+-s datasets/lego/ \
 --checkpoint outputs/lego/chkpnt35000.pth \
 --eval \
 --skip_train \
@@ -113,9 +113,9 @@ python render.py \
 ```sh
 python relight.py \
 -m outputs/lego \
--s datasets/TensoIR/lego/ \
+-s datasets/lego/ \
 --checkpoint outputs/lego/chkpnt35000.pth \
---hdri datasets/TensoIR/Environment_Maps/high_res_envmaps_2k/bridge.hdr \
+--hdri datasets/Environment_Maps/high_res_envmaps_2k/bridge.hdr \
 --eval \
 --gamma
 ```
@@ -125,7 +125,7 @@ python relight.py \
 ```sh
 python relight_eval.py \
 --output_dir outputs/lego/test/ours_None/relight/ \
---gt_dir datasets/TensoIR/lego/
+--gt_dir datasets/lego/
 ```
 
 ### Mip-NeRF 360

@@ -12,3 +12,7 @@ dataset
 dataset_local
 test
 *egg-info*
+datasets
+outputs
+gs-ir/dist
+submodules/simple-knn/dist

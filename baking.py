@@ -5,7 +5,6 @@ from argparse import ArgumentParser
 from os import makedirs
 from typing import Dict, List, Tuple
 
-import imageio.v2 as imageio
 import numpy as np
 import nvdiffrast.torch as dr
 import torch
@@ -28,6 +27,8 @@ def getWorld2ViewTorch(R: torch.Tensor, t: torch.Tensor) -> torch.Tensor:
     return Rt
 
 # inverse the mapping from https://github.com/NVlabs/nvdiffrec/blob/dad3249af8ede96c7dd72c30328272117fabb710/render/light.py#L22
+
+
 def get_envmap_dirs(res: List[int] = [256, 512]) -> Tuple[torch.Tensor, torch.Tensor]:
     gy, gx = torch.meshgrid(
         torch.linspace(0.0, 1.0 - 1.0 / res[0], res[0], device="cuda"),
@@ -39,10 +40,12 @@ def get_envmap_dirs(res: List[int] = [256, 512]) -> Tuple[torch.Tensor, torch.Te
     sintheta, costheta = torch.sin(gy * np.pi), torch.cos(gy * np.pi)
     sinphi, cosphi = torch.sin(gx * np.pi), torch.cos(gx * np.pi)
 
-    reflvec = torch.stack((sintheta * sinphi, costheta, -sintheta * cosphi), dim=-1)  # [H, W, 3]
+    reflvec = torch.stack(
+        (sintheta * sinphi, costheta, -sintheta * cosphi), dim=-1)  # [H, W, 3]
 
     # get solid angles
-    solid_angles = ((costheta - torch.cos(gy * np.pi + d_theta)) * d_phi)[..., None]  # [H, W, 1]
+    solid_angles = ((costheta - torch.cos(gy * np.pi + d_theta))
+                    * d_phi)[..., None]  # [H, W, 1]
     print(f"solid_angles_sum error: {solid_angles.sum() - 4 * np.pi}")
 
     return solid_angles, reflvec
@@ -100,12 +103,18 @@ if __name__ == "__main__":
     parser = ArgumentParser(description="Testing script parameters")
     model = ModelParams(parser, sentinel=True)
     pipeline = PipelineParams(parser)
-    parser.add_argument("--bound", default=1.5, type=float, help="The bound of occlusion volumes.")
-    parser.add_argument("--valid", default=1.5, type=float, help="Identify valid area (cull invalid 3D Gaussians) to accelerate baking.")
-    parser.add_argument("--occlu_res", default=160, type=int, help="The resolution of the baked occlusion volumes.")
-    parser.add_argument("--cubemap_res", default=256, type=int, help="The resolution of the cubemap produced during baking.")
-    parser.add_argument("--occlusion", default=0.4, type=float, help="The occlusion threshold to control visible area, the smaller the bound, the lighter the ambient occlusion.")
-    parser.add_argument("--checkpoint", type=str, default=None, help="The path to the checkpoint to load.")
+    parser.add_argument("--bound", default=1.5, type=float,
+                        help="The bound of occlusion volumes.")
+    parser.add_argument("--valid", default=1.5, type=float,
+                        help="Identify valid area (cull invalid 3D Gaussians) to accelerate baking.")
+    parser.add_argument("--occlu_res", default=160, type=int,
+                        help="The resolution of the baked occlusion volumes.")
+    parser.add_argument("--cubemap_res", default=256, type=int,
+                        help="The resolution of the cubemap produced during baking.")
+    parser.add_argument("--occlusion", default=0.4, type=float,
+                        help="The occlusion threshold to control visible area, the smaller the bound, the lighter the ambient occlusion.")
+    parser.add_argument("--checkpoint", type=str, default=None,
+                        help="The path to the checkpoint to load.")
     args = get_combined_args(parser)
 
     model_path = os.path.dirname(args.checkpoint)
@@ -154,7 +163,8 @@ if __name__ == "__main__":
                 [-1.0, 0.0, 0.0, 0.0],
                 [0.0, 0.0, 0.0, 1.0],
             ],
-        ).cuda(),  # lookAt(torch.tensor([0, 0, 0]), torch.tensor([-1.0, 0.0, 0.0]), torch.tensor([0.0, -1.0, 0.0]))  [eye, center, up]
+            # lookAt(torch.tensor([0, 0, 0]), torch.tensor([-1.0, 0.0, 0.0]), torch.tensor([0.0, -1.0, 0.0]))  [eye, center, up]
+        ).cuda(),
         torch.tensor(
             [
                 [0.0, 0.0, -1.0, 0.0],
@@ -162,7 +172,8 @@ if __name__ == "__main__":
                 [1.0, 0.0, 0.0, 0.0],
                 [0.0, 0.0, 0.0, 1.0],
             ],
-        ).cuda(),  # lookAt(torch.tensor([0, 0, 0]), torch.tensor([1.0, 0.0, 0.0]), torch.tensor([0.0, -1.0, 0.0]))  [eye, center, up]
+            # lookAt(torch.tensor([0, 0, 0]), torch.tensor([1.0, 0.0, 0.0]), torch.tensor([0.0, -1.0, 0.0]))  [eye, center, up]
+        ).cuda(),
         torch.tensor(
             [
                 [1.0, 0.0, 0.0, 0.0],
@@ -170,7 +181,8 @@ if __name__ == "__main__":
                 [0.0, 1.0, 0.0, 0.0],
                 [0.0, 0.0, 0.0, 1.0],
             ],
-        ).cuda(),  # lookAt(torch.tensor([0, 0, 0]), torch.tensor([0.0, -1.0, 0.0]), torch.tensor([0.0, 0.0, -1.0]))  [eye, center, up]
+            # lookAt(torch.tensor([0, 0, 0]), torch.tensor([0.0, -1.0, 0.0]), torch.tensor([0.0, 0.0, -1.0]))  [eye, center, up]
+        ).cuda(),
         torch.tensor(
             [
                 [1.0, 0.0, 0.0, 0.0],
@@ -178,7 +190,8 @@ if __name__ == "__main__":
                 [0.0, -1.0, 0.0, 0.0],
                 [0.0, 0.0, 0.0, 1.0],
             ],
-        ).cuda(),  # lookAt(torch.tensor([0, 0, 0]), torch.tensor([0.0, 1.0, 0.0]), torch.tensor([0.0, 0.0, 1.0]))  [eye, center, up]
+            # lookAt(torch.tensor([0, 0, 0]), torch.tensor([0.0, 1.0, 0.0]), torch.tensor([0.0, 0.0, 1.0]))  [eye, center, up]
+        ).cuda(),
         torch.tensor(
             [
                 [1.0, 0.0, 0.0, 0.0],
@@ -186,7 +199,8 @@ if __name__ == "__main__":
                 [0.0, 0.0, 1.0, 0.0],
                 [0.0, 0.0, 0.0, 1.0],
             ],
-        ).cuda(),  # lookAt(torch.tensor([0, 0, 0]), torch.tensor([0.0, 0.0, -1.0]), torch.tensor([0.0, 1.0, 0.0]))  [eye, center, up]
+            # lookAt(torch.tensor([0, 0, 0]), torch.tensor([0.0, 0.0, -1.0]), torch.tensor([0.0, 1.0, 0.0]))  [eye, center, up]
+        ).cuda(),
         torch.tensor(
             [
                 [-1.0, 0.0, 0.0, 0.0],
@@ -194,19 +208,22 @@ if __name__ == "__main__":
                 [0.0, 0.0, -1.0, 0.0],
                 [0.0, 0.0, 0.0, 1.0],
             ],
-        ).cuda(),  # lookAt(torch.tensor([0, 0, 0]), torch.tensor([0.0, 0.0, 1.0]), torch.tensor([0.0, -1.0, 0.0]))  [eye, center, up]
+            # lookAt(torch.tensor([0, 0, 0]), torch.tensor([0.0, 0.0, 1.0]), torch.tensor([0.0, -1.0, 0.0]))  [eye, center, up]
+        ).cuda(),
     ]
 
     zfar = 100.0
     znear = 0.01
     projection_matrix = (
-        getProjectionMatrix(znear=znear, zfar=zfar, fovX=math.pi * 0.5, fovY=math.pi * 0.5)
+        getProjectionMatrix(znear=znear, zfar=zfar,
+                            fovX=math.pi * 0.5, fovY=math.pi * 0.5)
         .transpose(0, 1)
         .cuda()
     )
 
     # positions = torch.ones([1, 3]).cuda()
-    prods = list(itertools.product(range(args.occlu_res), range(args.occlu_res), range(args.occlu_res)))
+    prods = list(itertools.product(range(args.occlu_res),
+                 range(args.occlu_res), range(args.occlu_res)))
     aabb_min = torch.tensor([-args.bound] * 3).cuda()
     aabb_max = torch.tensor([args.bound] * 3).cuda()
 
@@ -216,7 +233,8 @@ if __name__ == "__main__":
     # init occlusion volume
     occlu_sh_degree = 4
     occlusion_threshold = args.occlusion
-    valid_mask = torch.zeros([args.occlu_res, args.occlu_res, args.occlu_res]).bool().cuda()
+    valid_mask = torch.zeros(
+        [args.occlu_res, args.occlu_res, args.occlu_res]).bool().cuda()
     points = gaussians.get_xyz
     quat = ((points - aabb_min) // grid).long()
     qx0, qx1 = quat[..., 0].clamp(min=0, max=args.occlu_res - 1), (quat[..., 0] + 1).clamp(
@@ -274,16 +292,20 @@ if __name__ == "__main__":
         solid_angles,  # [H, W, 1]
         envmap_dirs,  # [H, W, 3]
     ) = get_envmap_dirs()
-    components = components_from_spherical_harmonics(occlu_sh_degree, envmap_dirs)  # [H, W, d2]
+    components = components_from_spherical_harmonics(
+        occlu_sh_degree, envmap_dirs)  # [H, W, d2]
 
     # get canonical ray and its norm to normalize depth
-    canonical_rays = get_canonical_rays(H=res, W=res, tan_fovx=1.0, tan_fovy=1.0)  # [HW, 3]
-    norm = torch.norm(canonical_rays, p=2, dim=-1).reshape(res, res, 1)  # [H, W]
+    canonical_rays = get_canonical_rays(
+        H=res, W=res, tan_fovx=1.0, tan_fovy=1.0)  # [HW, 3]
+    norm = torch.norm(canonical_rays, p=2, dim=-
+                      1).reshape(res, res, 1)  # [H, W]
 
     with torch.no_grad():
         for grid_id in trange(num_grid):
             quat = torch.cat(torch.where(occlusion_ids == grid_id))
-            position = positions[(quat[0] * args.occlu_res**2 + quat[1] * args.occlu_res + quat[2],)]
+            position = positions[(quat[0] * args.occlu_res **
+                                  2 + quat[1] * args.occlu_res + quat[2],)]
             # position = torch.tensor([0.0, 1.5, 0.0]).to(position.device)
             rgb_cubemap = []
             opacity_cubemap = []
@@ -305,7 +327,8 @@ if __name__ == "__main__":
                 R = w2c[:3, :3].T
                 world_view_transform = getWorld2ViewTorch(R, T).transpose(0, 1)
                 full_proj_transform = (
-                    world_view_transform.unsqueeze(0).bmm(projection_matrix.unsqueeze(0))
+                    world_view_transform.unsqueeze(0).bmm(
+                        projection_matrix.unsqueeze(0))
                 ).squeeze(0)
                 camera_center = world_view_transform.inverse()[3, :3]
 
@@ -336,7 +359,8 @@ if __name__ == "__main__":
                 )
                 rgb_cubemap.append(rendered_image.permute(1, 2, 0))
                 opacity_cubemap.append(opacity_map.permute(1, 2, 0))
-                depth_map = depth_map * (opacity_map > 0.5).float()  # NOTE: import to filter out the floater
+                # NOTE: import to filter out the floater
+                depth_map = depth_map * (opacity_map > 0.5).float()
                 depth_cubemap.append(depth_map.permute(1, 2, 0) * norm)
 
             # convert cubemap to HDRI
@@ -351,17 +375,20 @@ if __name__ == "__main__":
             ]  # [H, W, 1]
 
             # use SH to store the HDRI
-            occlu_mask = (1 - (depth_envmap < occlusion_threshold).float()) + (depth_envmap == 0).float()  # [H, W, 1]
+            occlu_mask = (1 - (depth_envmap < occlusion_threshold).float()
+                          ) + (depth_envmap == 0).float()  # [H, W, 1]
 
             weighted_color = occlu_mask * solid_angles  # [H, W, 1]
-            temp_coefficients = (weighted_color * components).sum(0).sum(0)  # [d2]
+            temp_coefficients = (
+                weighted_color * components).sum(0).sum(0)  # [d2]
             occlusion_coefficients[grid_id] = temp_coefficients[:, None]
 
         # dialate coefficient ids
         while (occlusion_ids == -1).sum() > 0:
             gs_ir_ext.dialate_occlusion_ids(occlusion_ids)
 
-    save_file = os.path.join(os.path.dirname(args.checkpoint), "occlusion_volumes.pth")
+    save_file = os.path.join(os.path.dirname(
+        args.checkpoint), "occlusion_volumes.pth")
     torch.save(
         {
             "occlusion_ids": occlusion_ids,
@@ -373,4 +400,3 @@ if __name__ == "__main__":
         save_file,
     )
     print(f"save occlusion volumes as {save_file}")
-

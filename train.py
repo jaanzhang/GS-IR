@@ -23,7 +23,7 @@ from utils.image_utils import psnr, turbo_cmap
 from utils.loss_utils import l1_loss, ssim
 
 try:
-    from torch.utils.tensorboard import SummaryWriter
+    from torch.utils.tensorboard.writer import SummaryWriter
 
     TENSORBOARD_FOUND = True
 except ImportError:
